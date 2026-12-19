@@ -9,7 +9,7 @@
 #    _internal/ folder; at runtime it unpacks itself to a temp dir (sys._MEIPASS).
 #
 #  * appV6.py, RPA-v4.py, rpa-attach-only.py, data-template.xlsx and
-#    irpclogo.webp ARE bundled below.
+#    irpclogo.webp (only if present -- it is not tracked in git) ARE bundled below.
 #    appV6.resource_path() / GUI.config._bundled_asset() read them through
 #    sys._MEIPASS, i.e. from inside the unpacked exe. The three scripts are still
 #    loaded by file path (spec_from_file_location) -- that path just points into
@@ -32,6 +32,8 @@
 #    the heavy chromium download is NOT bundled -- the TARGET PC must have Google
 #    Chrome installed.
 
+import os
+
 from PyInstaller.utils.hooks import collect_all
 
 # Baked into the bundle, read via sys._MEIPASS. appV6.py, RPA-v4.py and
@@ -42,11 +44,14 @@ from PyInstaller.utils.hooks import collect_all
 # and .env is user-edited config next to the .exe.
 datas = [
     ('data-template.xlsx', '.'),
-    ('irpclogo.webp', '.'),
     ('appV6.py', '.'),
     ('RPA-v4.py', '.'),
     ('rpa-attach-only.py', '.'),
 ]
+# The logo is not tracked in git. Bundle it only if a local copy is present;
+# without it the GUI simply shows no logo in the header (GUI/app.py _load_logo).
+if os.path.exists('irpclogo.webp'):
+    datas.append(('irpclogo.webp', '.'))
 binaries = []
 
 # Used only by the path-loaded scripts (RPA-v4.py, rpa-attach-only.py,

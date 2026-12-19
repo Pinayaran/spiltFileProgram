@@ -1,5 +1,5 @@
 # ---- Secrets / environment ----
-# ไฟล์ .env จริงมีรหัสผ่าน + API key ห้ามขึ้น git (ไม่ว่าอยู่โฟลเดอร์ไหน)
+# The real .env holds passwords + API keys. Never commit it, in any folder.
 .env
 **/.env
 tempenv.txt
@@ -20,7 +20,7 @@ build/
 build_output.log
 *.zip
 
-# dist/ เก็บเฉพาะไฟล์ตัวอย่าง ไม่เก็บ .exe (140 MB และมีสคริปต์ของ Sea รวมอยู่ข้างใน)
+# dist/ keeps only the template files. The .exe is ~140 MB and bundles Sea's scripts.
 dist/*
 !dist/.env.example
 !dist/notUsed_product.txt
@@ -42,10 +42,13 @@ Thumbs.db
 .vscode/
 .claude/
 
-# ---- สคริปต์ของ Sea (ไม่ได้อยู่ใน repo นี้ ดู README) ----
+# ---- Sea's scripts (not part of this repo, see README) ----
 appV6.py
 RPA-v4.py
 rpa-attach-only.py
 verify_data.py
 mapping_config.py
 data-template.xlsx
+
+# ---- Company logo (kept locally only, optional) ----
+irpclogo.webp

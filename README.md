@@ -1,178 +1,238 @@
 # Fuel DM Key In: GUI + PDF Splitter
 
-โปรแกรม Desktop (Tkinter) สำหรับงานใบส่งของ (delivery note) ของ IRPC รวมทุกขั้นตอนไว้ในหน้าต่างเดียว
-แต่ละขั้นตอนเป็นแท็บหนึ่งแท็บ เปิดด้วย `GUI.py`
+A Tkinter desktop app for IRPC's delivery-note work. Every step of the process
+is a tab in one window, launched from `GUI.py`.
 
 ---
 
-## งานในนี้เป็นของใคร
+## What this repo contains, and who wrote what
 
-repo นี้เก็บ **เฉพาะส่วนที่ฉันทำ** คือ
+This repo holds **only my part of the project**:
 
-1. **GUI ทั้งหมด** (`GUI.py` + โฟลเดอร์ `GUI/`) ได้แก่หน้าต่างหลัก แท็บทั้ง 5 ช่องกรอกค่า log console
-   การรันงานเบื้องหลัง และระบบ build เป็น `.exe`
-2. **`splitFileProgram.py`** ตัวแยกไฟล์ PDF ใบส่งของ (Tab 1) เขียนเองทั้งหมด
+1. **The whole GUI** (`GUI.py` + the `GUI/` package): the main window, all five
+   tabs, form fields, log consoles, background job runner, and the `.exe`
+   build setup.
+2. **`splitFileProgram.py`**: the PDF delivery-note splitter behind Tab 1,
+   written from scratch.
 
-ส่วน **Tab 2–5** ฉันทำแค่ **หน้า GUI ที่ครอบสคริปต์** ตัวสคริปต์ที่ทำงานจริงเป็นของ **Sea**
-และไม่ได้อยู่ใน repo นี้
+For **Tabs 2–5** I built **only the GUI around the scripts**. The scripts that
+do the actual work belong to **Sea** and are not in this repo.
 
-| Tab | หน้าที่ | หน้า GUI | สคริปต์ที่ทำงานจริง |
+| Tab | What it does | GUI | Backing script |
 |---|---|---|---|
-| 1 ✂ PDF Splitter | แยก PDF ทีละหน้า ใช้ LLM อ่านข้อมูลแล้วจัดเข้าโฟลเดอร์ | ฉัน | **`splitFileProgram.py`: ฉัน ✅ อยู่ใน repo** |
-| 2 ✓ Verify Data | เทียบเลข Delivery ใน Excel กับชื่อไฟล์ PDF | ฉัน | `verify_data.py`: Sea ❌ |
-| 3 ⇄ Excel Transform | แปลง Excel ดิบเป็น template ของแผนก | ฉัน | `appV6.py` (+ `mapping_config.py`, `data-template.xlsx`): Sea ❌ |
-| 4 ⚙ RPA (Transport Report) | บอท Playwright กรอกฟอร์มบนเว็บ + แนบไฟล์ | ฉัน | `RPA-v4.py`: Sea ❌ |
-| 5 📎 RPA (Attach PDF) | แนบ PDF อย่างเดียว สำหรับรายการที่กรอกฟอร์มไปแล้ว | ฉัน | `rpa-attach-only.py`: Sea ❌ |
+| 1 ✂ PDF Splitter | Splits scanned PDFs page by page, reads each page with an LLM, files pages into folders | me | **`splitFileProgram.py`: me ✅ in this repo** |
+| 2 ✓ Verify Data | Cross-checks Excel delivery numbers against the split PDF filenames | me | `verify_data.py`: Sea ❌ |
+| 3 ⇄ Excel Transform | Reshapes the raw Excel into the department template | me | `appV6.py` (+ `mapping_config.py`, `data-template.xlsx`): Sea ❌ |
+| 4 ⚙ RPA (Transport Report) | Playwright bot that fills the web form and uploads attachments | me | `RPA-v4.py`: Sea ❌ |
+| 5 📎 RPA (Attach PDF) | Uploads attachments only, for deliveries whose form is already filed | me | `rpa-attach-only.py`: Sea ❌ |
 
-สำหรับ Tab 2–5 ไฟล์ที่ฉันเขียนคือ `*_tab.py` (หน้าจอ) และ `*_adapter.py` (ตัวเชื่อม)
-adapter มีไว้เพราะสคริปต์ของ Sea อ่านค่า config ตั้งแต่ตอน import
-adapter จึงตั้งค่า environment จากช่องในฟอร์มก่อน แล้วค่อยโหลดสคริปต์
-ทำให้ค่าที่เห็นในฟอร์มเป็นค่าเดียวกับที่สคริปต์ใช้จริง โดยไม่ต้องแก้โค้ดของ Sea
+For Tabs 2–5, my code is the `*_tab.py` files (the screens) and the
+`*_adapter.py` files (the glue). The adapters exist because Sea's scripts read
+their config at import time. Each adapter sets the environment from the form
+first and only then loads the script, so the values shown in the form are the
+values the script actually runs with, without changing Sea's code.
 
 ---
 
-## ถ้า clone repo นี้ไปอย่างเดียว อะไรใช้ได้บ้าง
+## What works if you only clone this repo
 
-- ✅ **เปิด GUI ได้ปกติ**
-- ✅ **Tab 1 (PDF Splitter) ใช้งานได้เต็มที่**
-- ❌ **Tab 2–5** เปิดดูหน้าได้ แต่กด Run แล้วจะขึ้น error ใน log ของแท็บนั้น เพราะไม่มีสคริปต์ของ Sea
-  ถ้าต้องการใช้ ให้ขอไฟล์จาก Sea แล้ววางไว้ที่ root ของ repo (ไฟล์พวกนี้อยู่ใน `.gitignore` แล้ว จึงไม่หลุดขึ้น git)
+- ✅ **The GUI opens normally.**
+- ✅ **Tab 1 (PDF Splitter) works fully.**
+- ❌ **Tabs 2–5** open, but pressing Run shows an error in that tab's log,
+  because Sea's scripts are missing. To use them, get these files from Sea and
+  drop them in the repo root. They are already listed in `.gitignore`, so they
+  will not be committed by accident:
 
   ```
   verify_data.py   appV6.py   RPA-v4.py   rpa-attach-only.py
   mapping_config.py   data-template.xlsx
   ```
 
-- ❌ **build `.exe` ไม่ได้** ถ้าไม่มีไฟล์ของ Sea เพราะ `DeliveryToolbox.spec` ต้องรวม `appV6.py`, `RPA-v4.py`,
-  `rpa-attach-only.py` และ `data-template.xlsx` เข้าไปใน .exe ด้วย
+- ❌ **Building the `.exe` fails** without Sea's files, because
+  `DeliveryToolbox.spec` bundles `appV6.py`, `RPA-v4.py`, `rpa-attach-only.py`
+  and `data-template.xlsx` into the `.exe`.
+- ℹ️ **The IRPC logo (`irpclogo.webp`) is not in this repo.** Without it the
+  header simply shows no logo. If you have a copy, put it in the repo root and
+  both the GUI and the build will pick it up.
 
 ---
 
-## ติดตั้งและรัน (จาก source)
+## Install and run from source
 
-ต้องมี **Python 3.10+** บน Windows (ตัวติดตั้งปกติมี `tkinter` มาให้แล้ว)
-และต้องเข้าถึง LiteLLM gateway ของ IRPC (`https://aigw.irpc.co.th`) ได้
+Requirements:
+
+- **Python 3.10+** on Windows (the standard installer includes `tkinter`)
+- Access to IRPC's LiteLLM gateway, which the splitter uses to read pages
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-copy .env.example .env      # แล้วเปิด .env ใส่ค่าจริง
-python GUI.py               # หรือ: python -m GUI
+copy .env.example .env      # then open .env and fill in real values
+python GUI.py               # or: python -m GUI
 ```
 
-### ไฟล์ `.env`
+### The `.env` file
 
-ทุกค่าใน `.env` เป็นแค่ **ค่าเริ่มต้น** ของช่องใน GUI แก้ในหน้าต่างก่อนกด Run ได้เสมอ
-ไฟล์ `.env` อยู่ใน `.gitignore` เพราะมีรหัสผ่านและ API key **ห้าม commit เด็ดขาด**
+Every value in `.env` is only a **prefill** for the matching GUI field. You can
+always change it in the window before pressing Run. `.env` is git-ignored
+because it holds passwords and API keys. **Never commit it.**
 
-ค่าที่ Tab 1 ต้องใช้:
+Values Tab 1 needs:
 
-| ตัวแปร | ความหมาย |
+| Variable | Meaning |
 |---|---|
-| `LITELLM_PROXY_API_KEY` | key ของ LiteLLM gateway |
-| `Folder` | โฟลเดอร์ที่มี PDF สแกนมา |
-| `OUTPUT` | โฟลเดอร์ปลายทาง |
-| `Cost_input` / `Cost_cached` / `Cost_output` | ราคาต่อ 1 ล้าน token ใช้คำนวณค่าใช้จ่าย |
+| `LITELLM_PROXY_API_KEY` | API key for the LiteLLM gateway |
+| `Folder` | Folder containing the scanned PDFs |
+| `OUTPUT` | Destination folder |
+| `Cost_input` / `Cost_cached` / `Cost_output` | Price per 1 million tokens, used for the running cost total |
 
-> ⚠️ ค่า `Cost_*` ทั้ง 3 ตัวไม่มีค่า default ถ้าไม่ใส่ splitter จะ crash ทันทีตอนเริ่ม
-> ([splitFileProgram.py:27-29](splitFileProgram.py#L27-L29)) ถ้าไม่สนใจค่าใช้จ่าย ให้ใส่ `0`
-
----
-
-## Tab 1: splitFileProgram.py ทำงานยังไง
-
-1. แยก PDF ที่สแกนมาเป็นไฟล์ละ 1 หน้า เก็บไว้ในโฟลเดอร์ชั่วคราว `temp_<uuid>`
-   (ใช้ uuid เพื่อให้หลายคนรันพร้อมกันบน shared drive ได้โดยไม่ชนกัน)
-2. แต่ละหน้าถูก crop เป็น 4 ส่วน แล้วส่งให้ LLM (`gpt-5.2` ผ่าน gateway ของ IRPC) อ่าน **พร้อมกันทั้ง 4 ส่วน**
-   - ทั้งหน้า: สีพื้นหลัง (เขียว/เหลือง/ชมพู = ยกเลิก) + เลขตัวใหญ่มุมขวาล่าง
-   - หัวกระดาษขวาบน: วันที่จัดส่ง
-   - คอลัมน์ Delivery No. (ซูม 700 dpi): เลข Delivery 10 หลัก
-   - ตาราง: รหัสสินค้า
-3. ย้ายแต่ละหน้าไปไว้ที่ `OUTPUT\<วันที่>\<หมวด>\<เลข>.pdf`
-   - `canceled`: ใบยกเลิก ตั้งชื่อไฟล์ตามเลขมุมขวาล่าง
-   - `unused_product`: สินค้าอยู่ในรายการ `notUsed_product.txt`
-   - `ok`: ใบปกติ ตั้งชื่อไฟล์ตามเลข Delivery
-4. ลบโฟลเดอร์ชั่วคราว แล้วแสดงจำนวน token และค่าใช้จ่ายรวม
-
-รายการสินค้าที่ไม่ต้องการอยู่ใน `notUsed_product.txt` (บรรทัดแรกเป็นหัวข้อ ไม่ถูกอ่าน) แก้ได้โดยไม่ต้อง build ใหม่
-
-`splitFileProgram.py` รันเดี่ยว ๆ โดยไม่ผ่าน GUI ได้ด้วย: `python splitFileProgram.py` (ใช้ค่า `Folder` / `OUTPUT` จาก `.env`)
+> ⚠️ The three `Cost_*` values have no default. If any is missing, the splitter
+> crashes on startup ([splitFileProgram.py:27-29](splitFileProgram.py#L27-L29)).
+> If you don't care about cost tracking, set them to `0`.
 
 ---
 
-## โฟลเดอร์ `dist/` และไฟล์ `.exe`
+## Tab 1: how splitFileProgram.py works
 
-**ไฟล์ `DeliveryToolbox.exe` ไม่ได้อยู่ใน repo** ด้วยเหตุผลสองข้อ
+1. Splits the scanned PDF into one file per page, in a temporary folder
+   `temp_<uuid>`. The random name lets several people run it on a shared drive
+   at the same time without collisions.
+2. Crops each page into 4 regions and sends them to the LLM (`gpt-5.2` through
+   IRPC's gateway) **in parallel**:
+   - whole page: background colour (green / yellow / pink = cancelled) and the
+     large number in the bottom-right corner
+   - top-right header: shipment date
+   - Delivery No. column, zoomed to 700 dpi: the 10-digit delivery number
+   - table: product code
+3. Moves each page to `OUTPUT\<date>\<category>\<number>.pdf`:
+   - `canceled`: cancelled notes, named after the bottom-right number
+   - `unused_product`: product is listed in `notUsed_product.txt`
+   - `ok`: normal notes, named after the delivery number
+4. Deletes the temporary folder and prints token usage and total cost.
 
-- ไฟล์ใหญ่ประมาณ 140 MB เกินขนาดที่ git ควรเก็บ (GitHub รับไม่เกิน 100 MB ต่อไฟล์)
-- ใน .exe มีสคริปต์ของ Sea รวมอยู่ด้วย
+The list of unwanted products is in `notUsed_product.txt` (the first line is a
+header and is skipped). You can edit it without rebuilding.
 
-ใน `dist/` ของ repo จึงมีแค่ไฟล์ที่ต้องวางคู่กับ .exe:
+`splitFileProgram.py` also runs on its own, without the GUI:
+`python splitFileProgram.py` (uses `Folder` and `OUTPUT` from `.env`).
 
-```
-dist/
-  .env.example          ← copy เป็น .env แล้วใส่ค่าจริง
-  notUsed_product.txt
-```
+---
 
-### build `.exe` เอง
+## Building the `.exe`
 
-ต้องมีไฟล์ของ Sea ครบก่อน (ดูหัวข้อด้านบน) แล้วรัน:
+The `.exe` is **not in this repo**. It is about 140 MB, too large for git
+(GitHub rejects files over 100 MB), and it contains Sea's scripts. Build it
+yourself with the steps below.
+
+### Step 1: Gather the files
+
+In the repo root you need everything from this repo **plus**:
+
+| File | Required? | From |
+|---|---|---|
+| `verify_data.py`, `appV6.py`, `RPA-v4.py`, `rpa-attach-only.py` | **Required** | Sea |
+| `mapping_config.py`, `data-template.xlsx` | **Required** | Sea |
+| `.env` | **Required** (copied next to the `.exe`) | `copy .env.example .env`, then fill it in |
+| `irpclogo.webp` | Optional (no logo in the header without it) | Project owner |
+
+### Step 2: Install the build dependencies
+
+With the virtual environment active:
 
 ```powershell
+pip install -r requirements.txt
 pip install pyinstaller pandas openpyxl playwright
+```
+
+`pandas`, `openpyxl` and `playwright` are used only by Sea's scripts, but
+PyInstaller has to find them so it can bundle them.
+
+### Step 3: Build
+
+```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-จะได้ `dist\DeliveryToolbox.exe` (ไฟล์เดียว) และ `build.ps1` จะ copy `.env`, `notUsed_product.txt`,
-`mapping_config.py` ไปวางข้าง .exe ให้
+`build.ps1` runs PyInstaller with `DeliveryToolbox.spec`, then copies the
+runtime files next to the `.exe`. A build takes a few minutes. When it finishes,
+`dist\` looks like this:
 
-เวลาส่งโปรแกรมให้คนอื่น ให้ส่ง **ทั้งโฟลเดอร์ `dist\`** (.exe + ไฟล์ข้าง ๆ) และเครื่องปลายทางต้องติดตั้ง
-**Google Chrome** (RPA ใช้ Chrome ที่ติดตั้งในเครื่อง ไม่ได้รวม Chromium มาใน .exe)
+```
+dist\
+  DeliveryToolbox.exe     the app (one file, no _internal folder)
+  .env                    config + credentials (edit without rebuilding)
+  notUsed_product.txt     unwanted product list (edit without rebuilding)
+  mapping_config.py       material/depot maps for Tab 3 (edit without rebuilding)
+```
 
-ข้อควรรู้ก่อนแก้ `DeliveryToolbox.spec`:
+### Step 4: Test it
 
-- สคริปต์ของ Sea ถูกโหลดจาก path ของไฟล์ ไม่ได้ `import` ตรง ๆ PyInstaller จึงมองไม่เห็นว่าสคริปต์เหล่านั้นใช้ library อะไร
-  ต้องใส่ชื่อ library เองใน `hiddenimports` / `collect_all`
-- `excludes` ตัด `torch`, `scipy`, `transformers` ฯลฯ ที่ litellm ลากมาด้วยแต่โปรแกรมนี้ไม่ได้ใช้
-  ทำให้ไฟล์เล็กลงหลายร้อย MB **อย่าลบออก**
-- ถ้า .exe ปิดตัวเองก่อนหน้าต่างขึ้น ให้เปลี่ยน `console=False` เป็น `True` ชั่วคราว จะเห็น error ใน terminal
+Double-click `dist\DeliveryToolbox.exe`. The window should open with the
+fields prefilled from `dist\.env`. Run Tab 1 on a small PDF to confirm the
+splitter works.
+
+### Step 5: Share it
+
+Send **the whole `dist\` folder**, not just the `.exe`. The app reads `.env`,
+`notUsed_product.txt` and `mapping_config.py` from the folder it sits in. The
+target PC also needs **Google Chrome** installed, because the RPA tabs drive
+the installed Chrome instead of a bundled Chromium.
+
+> ⚠️ `dist\.env` contains real credentials. Only send the folder to people who
+> should have them, and never commit it.
+
+### If the build fails
+
+| Symptom | Cause / fix |
+|---|---|
+| `Unable to find '...appV6.py'` (or another of Sea's files) | Sea's files are missing from the repo root. See step 1. |
+| `pyinstaller` is not recognized | PyInstaller is not installed in the active venv. Run step 2. |
+| `build.ps1 cannot be loaded because running scripts is disabled` | Run it exactly as shown, with `-ExecutionPolicy Bypass`. |
+| The `.exe` closes before the window appears | Set `console=True` in `DeliveryToolbox.spec`, rebuild, and read the error in the console window. Set it back to `False` afterwards. |
+| The `.exe` is several hundred MB | The `excludes` list in the spec was changed. It drops `torch`, `scipy`, `transformers` and similar packages that litellm pulls in but this app never uses. **Do not remove it.** |
+
+Before editing `DeliveryToolbox.spec`, note that Sea's scripts are loaded by
+file path, not with a normal `import`. PyInstaller therefore cannot see what
+libraries they use, so every package only they need must be listed by hand in
+`hiddenimports` or `collect_all`.
 
 ---
 
-## โครงสร้าง repo
+## Repo layout
 
 ```
-GUI.py                 จุดเริ่มโปรแกรม
+GUI.py                 entry point
 GUI/
-  app.py               หน้าต่างหลัก, header, การจัดแท็บ
-  config.py            path ของโปรเจกต์, อ่าน .env, แยกกรณีรันจาก source / จาก .exe
-  theme.py             สี ฟอนต์ DPI
-  widgets.py           log console, แถวฟอร์ม, class พื้นฐานของแท็บ
-  runner.py            รันงานใน background thread + ส่ง log เข้าแต่ละแท็บ
+  app.py               main window, header, tab wiring
+  config.py            project paths, .env loading, source vs. .exe paths
+  theme.py             colours, fonts, DPI
+  widgets.py           log console, form rows, shared tab base class
+  runner.py            background thread + per-tab log streaming
   splitter_tab.py      Tab 1
   verify_tab.py        Tab 2
   transform_tab.py     Tab 3  + transform_adapter.py
   rpa_tab.py           Tab 4  + rpa_adapter.py
   attach_tab.py        Tab 5  + attach_adapter.py
-splitFileProgram.py    ตัวแยก PDF (Tab 1)
-notUsed_product.txt    รหัสสินค้าที่ไม่ต้องการ
-irpclogo.webp          โลโก้มุมขวาบน
-DeliveryToolbox.spec   ตั้งค่า PyInstaller
-build.ps1              build .exe + copy ไฟล์ข้าง .exe
-requirements.txt       library ที่ต้องติดตั้ง
-.env.example           ตัวอย่าง .env (ไม่มีค่าจริง)
-dist/                  ไฟล์ที่ต้องวางคู่กับ .exe
+splitFileProgram.py    PDF splitter (Tab 1)
+notUsed_product.txt    product codes to set aside
+DeliveryToolbox.spec   PyInstaller build definition
+build.ps1              build the .exe + copy runtime files beside it
+requirements.txt       Python dependencies
+.env.example           .env template (no real values)
+dist/                  .env.example + notUsed_product.txt to place next to the .exe
 ```
 
 ---
 
-## ข้อควรรู้
+## Good to know
 
-- **รันหลายแท็บพร้อมกันได้** มีแค่การกันไม่ให้กด Run แท็บเดียวกันซ้ำ log ของแต่ละงานแยกไปตามแท็บของตัวเอง
-  ถ้าปิดหน้าต่างระหว่างที่มีงานรันอยู่ โปรแกรมจะถามยืนยันก่อน
-- **Tab 1 ส่งต่อให้ Tab 2 อัตโนมัติ** แยกไฟล์เสร็จแล้ว โฟลเดอร์ `ok` ที่ได้จะถูกใส่ในช่องของ Tab 2 ให้เลย
-- **จะเปิดโปรแกรมจากโฟลเดอร์ไหนก็ได้** `main()` จะเปลี่ยนไปที่ root ของโปรเจกต์ (หรือโฟลเดอร์ของ .exe) เอง
-  ไฟล์ `.env` และ `notUsed_product.txt` จึงต้องอยู่ที่ root หรือข้าง .exe
+- **Different tabs can run at the same time.** The only guard is against
+  starting the same tab twice. Each job's output goes to its own tab's log.
+  Closing the window while a job is running asks for confirmation first.
+- **Tab 1 hands off to Tab 2.** When splitting finishes, the `ok` folder it
+  produced is filled into Tab 2's folder field automatically.
+- **You can launch from any directory.** `main()` switches to the project root
+  (or the `.exe`'s folder) itself, so `.env` and `notUsed_product.txt` must live
+  there.

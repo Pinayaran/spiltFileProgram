@@ -1,14 +1,14 @@
-# --- ใช้กับ GUI + PDF Splitter (งานใน repo นี้) ---
+# --- GUI + PDF Splitter (this repo) ---
 pymupdf
 litellm
 pydantic
 python-dotenv
-pillow          # ไม่บังคับ: ถ้าไม่มี GUI แค่ไม่แสดงโลโก้
+pillow          # optional: without it the GUI just shows no logo
 
-# --- ใช้เฉพาะตอนมีสคริปต์ของ Sea (Tab 2-5) ---
+# --- Only needed with Sea's scripts (Tabs 2-5) ---
 # pandas
 # openpyxl
 # playwright
 
-# --- ใช้เฉพาะตอน build .exe ---
+# --- Only needed to build the .exe ---
 # pyinstaller
